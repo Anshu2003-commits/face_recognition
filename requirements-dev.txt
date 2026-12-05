@@ -1,4 +1,5 @@
 -r requirements.txt
 pytest>=8
 httpx>=0.27
-matplotlib>=3.8   # only for scripts/evaluate.py --plot
+matplotlib>=3.8   # charts in the evaluation scripts
+scikit-learn>=1.3 # downloads LFW for scripts/evaluate_lfw.py

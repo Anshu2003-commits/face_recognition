@@ -1,0 +1,35 @@
+{
+  "protocol": "LFW unrestricted, 10-fold cross-validation on the official 6,000 pairs",
+  "pairs": 6000,
+  "unique_images": 7701,
+  "detection_fallback_template": 0,
+  "accuracy_mean": 0.994,
+  "accuracy_std": 0.0031,
+  "fold_accuracies": [
+    0.9933,
+    1.0,
+    0.9917,
+    0.99,
+    0.9917,
+    0.995,
+    0.99,
+    0.9967,
+    0.9967,
+    0.995
+  ],
+  "cv_threshold_mean": 0.3087,
+  "roc_auc": 0.99877,
+  "eer": 0.008,
+  "tar_at_far_1e-2": 0.9927,
+  "tar_at_far_1e-3": 0.988,
+  "at_app_threshold": {
+    "threshold": 0.4,
+    "accuracy": 0.988,
+    "FAR": 0.0003,
+    "FRR": 0.0237
+  },
+  "avg_ms_per_image": {
+    "detect": 2.9,
+    "align_embed": 17.1
+  }
+}

@@ -15,7 +15,7 @@ A full-stack, real-time face recognition system. You register people from a webc
 | **Group photo search** | Upload any photo to detect, identify and label every face in it. |
 | **Dashboard** | Shows headcount, attendance rate and a 7-day trend. You can browse attendance for any date and export it as CSV. |
 | **REST API** | OpenAPI/Swagger docs are served at `/docs`. |
-| **Evaluation tooling** | Measures ROC-AUC, accuracy, FAR and FRR on any labelled dataset, such as LFW. |
+| **Measured accuracy** | **99.40%** on the LFW benchmark (standard 10-fold protocol), with scripts to reproduce it or test your own dataset. |
 | **Engineering** | 18 automated tests, Docker image, GitHub Actions CI, settings through environment variables. |
 
 ## Architecture
@@ -37,7 +37,7 @@ A full-stack, real-time face recognition system. You register people from a webc
 1. **Detection:** [YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) is a lightweight CNN of about 0.2 MB. It finds each face and 5 landmarks: the eyes, the nose and the corners of the mouth.
 2. **Alignment:** the landmarks are used to warp each face into a standard 112×112 position, so head tilt and scale matter much less.
 3. **Embedding:** [SFace](https://github.com/opencv/opencv_zoo/tree/main/models/face_recognition_sface) uses a MobileFaceNet backbone trained with a margin-based softmax loss. It maps each face to a 128-dimensional vector. The vector is L2-normalized, so cosine similarity becomes a dot product.
-4. **Matching:** a query is scored against every enrolled vector in one matrix multiply. Each person's best score counts, and the top person is accepted if their score is at least `MATCH_THRESHOLD` (0.40 by default). The SFace authors report 99.4% accuracy on LFW at a threshold of 0.363.
+4. **Matching:** a query is scored against every enrolled vector in one matrix multiply. Each person's best score counts, and the top person is accepted if their score is at least `MATCH_THRESHOLD` (0.40 by default). This pipeline scores 99.40% on LFW (see [Accuracy on LFW](#accuracy-on-lfw)).
 
 Embeddings are stored instead of photos (one 512-byte vector per sample), so adding a new person needs **no retraining**.
 
@@ -86,15 +86,31 @@ curl -F file=@group.jpg "http://localhost:8000/api/recognize"
 # {"faces":[{"bbox":[133,117,101,139],"similarity":0.66,"matched":true,"name":"Asha", ...}],"latency_ms":65.7}
 ```
 
-## Evaluating accuracy
+## Accuracy on LFW
 
-Download a labelled dataset such as [LFW](http://vis-www.cs.umass.edu/lfw/), organized as one folder per person. Then run:
+The full pipeline (detection, alignment, embedding, cosine match) was measured on [Labeled Faces in the Wild](http://vis-www.cs.umass.edu/lfw/) with the standard protocol: 6,000 official pairs in 10 folds. The threshold is chosen on 9 folds and tested on the 10th.
 
+| Metric | Result |
+|---|---|
+| **10-fold accuracy** | **99.40% ± 0.31%** |
+| ROC-AUC | 0.9988 |
+| Equal error rate | 0.80% |
+| True accept rate at 0.1% false accepts | 98.8% |
+| At the app's threshold (0.40) | 98.8% accuracy, **0.03% false accepts** (1 in 3,000), 2.4% false rejects |
+| Faces detected | 7,701 of 7,701 images |
+| Speed per 250×250 image (CPU) | 2.9 ms detection + 17.1 ms alignment and embedding |
+
+![LFW evaluation](docs/lfw_eval.png)
+
+The app's threshold of 0.40 is stricter than the accuracy-optimal 0.31. Marking the wrong person present is worse than asking someone to look at the camera again, so the app trades a few extra false rejects for almost no false accepts. Full results are in [docs/lfw_results.json](docs/lfw_results.json).
+
+To reproduce:
 ```bash
-python scripts/evaluate.py path/to/lfw --plot roc.png
+python -c "from sklearn.datasets import fetch_lfw_pairs as f; f(data_home='data/sklearn', download_if_missing=True)"
+python scripts/evaluate_lfw.py
 ```
 
-This prints ROC-AUC, the threshold with the best accuracy, and FAR and FRR at the configured threshold. It also saves the ROC curve and the similarity histograms for same-person and different-person pairs. Use the numbers from your own run when you describe results.
+To evaluate on your own photos instead (one folder per person), run `python scripts/evaluate.py path/to/dataset --plot roc.png`.
 
 ## Configuration
 
@@ -126,7 +142,8 @@ app/
   main.py          FastAPI routes
   models.py        model downloader
 static/            dashboard (vanilla JS, no build step)
-scripts/           download_models.py, evaluate.py, webcam_demo.py
+scripts/           download_models.py, evaluate.py, evaluate_lfw.py, webcam_demo.py
+docs/              LFW results (JSON) and chart
 tests/             pytest suite
 ```
 
