@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+models/*.onnx
+models/*.part
+data/
+*.png
+!docs/*.png
+RESUME_NOTES.md

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FaceTrack — Face Recognition Attendance</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">◉</span> FaceTrack</div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="dashboard" class="active">Dashboard</button>
+    <button data-tab="live">Live Recognition</button>
+    <button data-tab="register">Register</button>
+    <button data-tab="people">People</button>
+    <button data-tab="attendance">Attendance</button>
+    <button data-tab="photo">Photo Search</button>
+  </nav>
+  <a class="api-link" href="/docs" target="_blank">API docs ↗</a>
+</header>
+
+<main>
+  <!-- DASHBOARD -->
+  <section id="tab-dashboard" class="tab active">
+    <div class="cards">
+      <div class="stat"><span class="label">Registered people</span><span class="value" id="stat-people">–</span></div>
+      <div class="stat"><span class="label">Present today</span><span class="value" id="stat-present">–</span></div>
+      <div class="stat"><span class="label">Attendance rate</span><span class="value" id="stat-rate">–</span></div>
+      <div class="stat"><span class="label">Face samples</span><span class="value" id="stat-emb">–</span></div>
+    </div>
+    <div class="panel">
+      <h3>Check-ins, last 7 days</h3>
+      <div class="bars" id="chart"></div>
+    </div>
+    <div class="panel">
+      <h3>Today's check-ins</h3>
+      <table><thead><tr><th>Name</th><th>Employee ID</th><th>Department</th><th>First seen</th></tr></thead>
+        <tbody id="today-body"></tbody></table>
+    </div>
+  </section>
+
+  <!-- LIVE -->
+  <section id="tab-live" class="tab">
+    <div class="live-grid">
+      <div class="video-wrap">
+        <video id="live-video" autoplay playsinline muted></video>
+        <canvas id="live-overlay"></canvas>
+        <div class="video-placeholder" id="live-placeholder">Camera is off</div>
+      </div>
+      <div class="panel side">
+        <h3>Controls</h3>
+        <button class="primary" id="live-toggle">Start camera</button>
+        <label class="check"><input type="checkbox" id="live-mark" checked> Mark attendance automatically</label>
+        <div class="metrics">
+          <div><span>Latency</span><b id="live-latency">–</b></div>
+          <div><span>Faces</span><b id="live-faces">–</b></div>
+          <div><span>FPS</span><b id="live-fps">–</b></div>
+        </div>
+        <h3>Recent events</h3>
+        <ul class="events" id="live-events"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- REGISTER -->
+  <section id="tab-register" class="tab">
+    <div class="live-grid">
+      <div>
+        <div class="video-wrap small">
+          <video id="reg-video" autoplay playsinline muted></video>
+          <div class="video-placeholder" id="reg-placeholder">Camera is off</div>
+        </div>
+        <div class="row">
+          <button id="reg-cam">Start camera</button>
+          <button id="reg-capture" disabled>Capture sample</button>
+          <button id="reg-burst" disabled>Auto-capture 5</button>
+        </div>
+        <div class="thumbs" id="reg-thumbs"></div>
+      </div>
+      <form class="panel side" id="reg-form">
+        <h3>New person</h3>
+        <label>Full name<input name="name" required maxlength="100"></label>
+        <label>Employee / Roll ID<input name="employee_id" required maxlength="50"></label>
+        <label>Department<input name="department" maxlength="100"></label>
+        <label>…or upload photos<input type="file" id="reg-files" accept="image/*" multiple></label>
+        <p class="hint">Tip: 3–5 samples with slightly different angles and lighting improve accuracy.</p>
+        <button class="primary" type="submit">Register</button>
+        <div class="msg" id="reg-msg"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- PEOPLE -->
+  <section id="tab-people" class="tab">
+    <div class="panel">
+      <div class="row between"><h3>Registered people</h3><input id="people-search" placeholder="Search…"></div>
+      <div class="people" id="people-grid"></div>
+    </div>
+  </section>
+
+  <!-- ATTENDANCE -->
+  <section id="tab-attendance" class="tab">
+    <div class="panel">
+      <div class="row between">
+        <h3>Attendance log</h3>
+        <div class="row"><input type="date" id="att-date"><a class="btn" id="att-export">Export CSV</a></div>
+      </div>
+      <table><thead><tr><th>Name</th><th>Employee ID</th><th>Department</th><th>First seen</th><th>Last seen</th><th>Confidence</th></tr></thead>
+        <tbody id="att-body"></tbody></table>
+    </div>
+  </section>
+
+  <!-- PHOTO -->
+  <section id="tab-photo" class="tab">
+    <div class="panel">
+      <div class="row between">
+        <h3>Recognize faces in a photo (e.g. a group photo)</h3>
+        <label class="check"><input type="checkbox" id="photo-mark"> Mark attendance</label>
+      </div>
+      <input type="file" id="photo-file" accept="image/*">
+      <div class="photo-wrap"><canvas id="photo-canvas"></canvas></div>
+      <div class="msg" id="photo-msg"></div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+<script src="js/app.js"></script>
+</body>
+</html>
